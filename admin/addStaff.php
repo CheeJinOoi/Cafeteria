@@ -57,7 +57,7 @@ if (is_post()) {
 
     // Insert into User table
     $stm = $_db->prepare('
-        INSERT INTO User (name, email, phone, password_hash, role, verified)
+        INSERT INTO "user" (name, email, phone, password_hash, role, verified)
         VALUES (?, ?, ?, ?, ?, 1)
     ');
     $user_id = null;
@@ -71,7 +71,7 @@ if (is_post()) {
     if ($user_id && !$_err) {
         // Insert into Staff table
         $stm = $_db->prepare('
-            INSERT INTO Staff (user_id, staff_id, department)
+            INSERT INTO "staff" (user_id, staff_id, department)
             VALUES (?, ?, ?)
         ');
         $stm->execute([$user_id, $staff_id, $department]);

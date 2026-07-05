@@ -102,8 +102,8 @@ class ChatMessagesDB {
      */
     public function getWithUserInfo($user_id, $include_deleted = false) {
         $query = 'SELECT cm.*, u.name, u.email FROM chat_messages cm 
-                  JOIN User u ON cm.user_id = u.user_id 
-                  WHERE cm.user_id = ?';
+              JOIN "user" u ON cm.user_id = u.user_id 
+              WHERE cm.user_id = ?';
         $params = [$user_id];
         
         if (!$include_deleted) {

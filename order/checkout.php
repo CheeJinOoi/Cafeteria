@@ -63,14 +63,14 @@ if (is_post()) {
             $_db->beginTransaction();
 
             // Insert order with fulfillment_id
-            $stmtOrder = $_db->prepare("INSERT INTO `order` 
+            $stmtOrder = $_db->prepare("INSERT INTO \"order\" 
                 (timestamp, total_quantity, total_price, payment_method, user_id, status, delivery_time, fulfillment_id) 
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
             
-            $stmtItemInsert = $_db->prepare("INSERT INTO product_order 
+            $stmtItemInsert = $_db->prepare("INSERT INTO \"product_order\" 
                 (order_id, product_id, quantity, subtotal_price) VALUES (?, ?, ?, ?)");
             
-            $stmtFetchItem = $_db->prepare("SELECT price FROM Product WHERE product_id = ?");
+            $stmtFetchItem = $_db->prepare("SELECT price FROM \"product\" WHERE product_id = ?");
 
             // Create order with default totals 0
             $stmtOrder->execute([date('Y-m-d H:i:s'), 0, 0.00, $payment_method, $user_id, 'Pending', $delivery_time, $fulfillment_id]);
@@ -97,7 +97,7 @@ if (is_post()) {
             }
 
             // Update order totals
-            $stmtUpdateOrder = $_db->prepare("UPDATE `order` SET total_quantity = ?, total_price = ? WHERE order_id = ?");
+            $stmtUpdateOrder = $_db->prepare("UPDATE \"order\" SET total_quantity = ?, total_price = ? WHERE order_id = ?");
             $stmtUpdateOrder->execute([$total_items, $total_amount, $order_id]);
 
             $_db->commit();

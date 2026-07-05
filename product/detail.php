@@ -11,7 +11,7 @@ if (is_post()) {
         $action = req('action') ?? null;
         
         if ($action === 'delete_product') {
-        $stm = $_db->prepare('DELETE FROM Product WHERE product_id = ?');
+        $stm = $_db->prepare('DELETE FROM "product" WHERE product_id = ?');
         $stm->execute([$id]);
         temp('info', 'Product deleted successfully.');
         redirect('/product/list.php'); // redirect to product list after deletion
@@ -19,12 +19,12 @@ if (is_post()) {
 
         if ($action === 'update_status') {
             $status = req('status');
-            $stm = $_db->prepare('UPDATE Product SET status = ? WHERE product_id = ?');
+            $stm = $_db->prepare('UPDATE "product" SET status = ? WHERE product_id = ?');
             $stm->execute([$status, $id]);
             temp('info', 'Product status updated successfully.');
         } elseif ($action === 'update_stock') {
             $availability = req('availability');
-            $stm = $_db->prepare('UPDATE Product SET availability = ? WHERE product_id = ?');
+            $stm = $_db->prepare('UPDATE "product" SET availability = ? WHERE product_id = ?');
             $stm->execute([$availability, $id]);
             temp('info', 'Product stock updated successfully.');
         }
@@ -37,7 +37,7 @@ if (is_post()) {
 }
 
 $id = req('id');
-$stm = $_db->prepare('SELECT p.*, c.category_name FROM Product p LEFT JOIN Category c ON p.category_id = c.category_id WHERE p.product_id = ?');
+$stm = $_db->prepare('SELECT p.*, c.category_name FROM "product" p LEFT JOIN "category" c ON p.category_id = c.category_id WHERE p.product_id = ?');
 $stm->execute([$id]);
 $p = $stm->fetch();
 if (!$p) redirect('/product/list.php');

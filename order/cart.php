@@ -299,7 +299,7 @@ include '../head.php';
         $count = 0;
         $total = 0;
 
-        $stm = $_db->prepare('SELECT * FROM Product WHERE product_id = ?');
+        $stm = $_db->prepare('SELECT * FROM "product" WHERE product_id = ?');
         $cart = get_cart();
 
         foreach ($cart as $id => $unit):

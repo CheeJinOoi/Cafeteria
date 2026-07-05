@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($product_id) {
         try {
-            $stmt = $_db->prepare('DELETE FROM Product WHERE product_id = ?');
+            $stmt = $_db->prepare('DELETE FROM "product" WHERE product_id = ?');
             if ($stmt->execute([$product_id])) {
                 echo json_encode(['success' => true, 'message' => 'Product deleted successfully.']);
             } else {

@@ -7,7 +7,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? null;
 
     if ($userId && $action === 'delete') {
-        $stm = $_db->prepare('DELETE FROM User WHERE user_id = ?');
+        $stm = $_db->prepare('DELETE FROM "user" WHERE user_id = ?');
         if ($stm->execute([$userId])) {
             echo json_encode(['success' => true, 'message' => 'Staff deleted successfully.']);
         } else {
@@ -31,7 +31,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'load') {
         $order = 'ASC';
     }
     
-    $sql = 'SELECT u.*, s.staff_id, s.department FROM User u LEFT JOIN Staff s ON u.user_id = s.user_id WHERE u.role = ?';
+    $sql = 'SELECT u.*, s.staff_id, s.department FROM "user" u LEFT JOIN "staff" s ON u.user_id = s.user_id WHERE u.role = ?';
     $params = ['staff'];
     
     if (!empty($search)) {

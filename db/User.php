@@ -20,7 +20,7 @@ class UserDB {
      */
     public function create($name, $email, $phone, $password_hash, $role = 'student') {
         try {
-            $stm = $this->_db->prepare('INSERT INTO User (name, email, phone, password_hash, role, verified) VALUES (?, ?, ?, ?, ?, 0)');
+            $stm = $this->_db->prepare('INSERT INTO "user" (name, email, phone, password_hash, role, verified) VALUES (?, ?, ?, ?, ?, 0)');
             $stm->execute([$name, $email, $phone, $password_hash, $role]);
             return $this->_db->lastInsertId();
         } catch (Exception $e) {
@@ -34,7 +34,7 @@ class UserDB {
      * @return object|null User object or null if not found
      */
     public function getById($user_id) {
-        $stm = $this->_db->prepare('SELECT * FROM User WHERE user_id = ?');
+        $stm = $this->_db->prepare('SELECT * FROM "user" WHERE user_id = ?');
         $stm->execute([$user_id]);
         return $stm->fetch();
     }
@@ -45,7 +45,7 @@ class UserDB {
      * @return object|null User object or null if not found
      */
     public function getByEmail($email) {
-        $stm = $this->_db->prepare('SELECT * FROM User WHERE email = ?');
+        $stm = $this->_db->prepare('SELECT * FROM "user" WHERE email = ?');
         $stm->execute([$email]);
         return $stm->fetch();
     }
@@ -58,7 +58,7 @@ class UserDB {
      * @return array Array of user objects
      */
     public function getAll($role = null, $sort = 'name', $dir = 'asc') {
-        $query = 'SELECT * FROM User';
+        $query = 'SELECT * FROM "user"';
         $params = [];
         
         if ($role) {
@@ -97,7 +97,7 @@ class UserDB {
         }
         
         $params[] = $user_id;
-        $query = 'UPDATE User SET ' . implode(', ', $updates) . ' WHERE user_id = ?';
+        $query = 'UPDATE "user" SET ' . implode(', ', $updates) . ' WHERE user_id = ?';
         
         $stm = $this->_db->prepare($query);
         return $stm->execute($params);
@@ -109,7 +109,7 @@ class UserDB {
      * @return bool True if successful
      */
     public function delete($user_id) {
-        $stm = $this->_db->prepare('DELETE FROM User WHERE user_id = ?');
+        $stm = $this->_db->prepare('DELETE FROM "user" WHERE user_id = ?');
         return $stm->execute([$user_id]);
     }
     
@@ -119,7 +119,7 @@ class UserDB {
      * @return bool True if successful
      */
     public function verify($user_id) {
-        $stm = $this->_db->prepare('UPDATE User SET verified = 1 WHERE user_id = ?');
+        $stm = $this->_db->prepare('UPDATE "user" SET verified = 1 WHERE user_id = ?');
         return $stm->execute([$user_id]);
     }
     
@@ -130,7 +130,7 @@ class UserDB {
      * @return bool True if email is unique
      */
     public function isEmailUnique($email, $exclude_user_id = null) {
-        $query = 'SELECT COUNT(*) FROM User WHERE email = ?';
+        $query = 'SELECT COUNT(*) FROM "user" WHERE email = ?';
         $params = [$email];
         
         if ($exclude_user_id) {

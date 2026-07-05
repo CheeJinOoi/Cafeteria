@@ -17,7 +17,7 @@ class CategoryDB {
      */
     public function create($category_name, $description = null) {
         try {
-            $stm = $this->_db->prepare('INSERT INTO Category (category_name, description) VALUES (?, ?)');
+            $stm = $this->_db->prepare('INSERT INTO "category" (category_name, description) VALUES (?, ?)');
             $stm->execute([$category_name, $description]);
             return $this->_db->lastInsertId();
         } catch (Exception $e) {
@@ -31,7 +31,7 @@ class CategoryDB {
      * @return object|null Category object or null if not found
      */
     public function getById($category_id) {
-        $stm = $this->_db->prepare('SELECT * FROM Category WHERE category_id = ?');
+        $stm = $this->_db->prepare('SELECT * FROM "category" WHERE category_id = ?');
         $stm->execute([$category_id]);
         return $stm->fetch();
     }
@@ -46,7 +46,7 @@ class CategoryDB {
         $allowed_sorts = ['category_id', 'category_name'];
         $sort = in_array($sort, $allowed_sorts) ? $sort : 'category_name';
         
-        $query = 'SELECT * FROM Category ORDER BY ' . $sort . ' ' . (strtolower($dir) === 'desc' ? 'DESC' : 'ASC');
+        $query = 'SELECT * FROM "category" ORDER BY ' . $sort . ' ' . (strtolower($dir) === 'desc' ? 'DESC' : 'ASC');
         
         $stm = $this->_db->prepare($query);
         $stm->execute();
@@ -61,8 +61,8 @@ class CategoryDB {
     public function getWithCount($category_id) {
         $stm = $this->_db->prepare('
             SELECT c.*, COUNT(p.product_id) as product_count 
-            FROM Category c 
-            LEFT JOIN Product p ON c.category_id = p.category_id 
+            FROM "category" c 
+            LEFT JOIN "product" p ON c.category_id = p.category_id 
             WHERE c.category_id = ? 
             GROUP BY c.category_id
         ');
@@ -81,8 +81,8 @@ class CategoryDB {
         $sort = in_array($sort, $allowed_sorts) ? $sort : 'category_name';
         
         $query = 'SELECT c.*, COUNT(p.product_id) as product_count 
-                  FROM Category c 
-                  LEFT JOIN Product p ON c.category_id = p.category_id 
+              FROM "category" c 
+              LEFT JOIN "product" p ON c.category_id = p.category_id 
                   GROUP BY c.category_id 
                   ORDER BY ' . $sort . ' ' . (strtolower($dir) === 'desc' ? 'DESC' : 'ASC');
         
@@ -114,7 +114,7 @@ class CategoryDB {
         }
         
         $params[] = $category_id;
-        $query = 'UPDATE Category SET ' . implode(', ', $updates) . ' WHERE category_id = ?';
+        $query = 'UPDATE "category" SET ' . implode(', ', $updates) . ' WHERE category_id = ?';
         
         $stm = $this->_db->prepare($query);
         return $stm->execute($params);
@@ -126,7 +126,7 @@ class CategoryDB {
      * @return bool True if successful
      */
     public function delete($category_id) {
-        $stm = $this->_db->prepare('DELETE FROM Category WHERE category_id = ?');
+        $stm = $this->_db->prepare('DELETE FROM "category" WHERE category_id = ?');
         return $stm->execute([$category_id]);
     }
     
@@ -137,7 +137,7 @@ class CategoryDB {
      * @return bool True if category name is unique
      */
     public function isCategoryNameUnique($category_name, $exclude_category_id = null) {
-        $query = 'SELECT COUNT(*) FROM Category WHERE category_name = ?';
+        $query = 'SELECT COUNT(*) FROM "category" WHERE category_name = ?';
         $params = [$category_name];
         
         if ($exclude_category_id) {

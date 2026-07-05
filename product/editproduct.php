@@ -13,7 +13,7 @@ if (is_post()) {
         $price = req('price');
         $category_id = req('category_id');
         
-        $stm = $_db->prepare('UPDATE Product SET status=?, availability=?, price=?, category_id=? WHERE product_id=?');
+        $stm = $_db->prepare('UPDATE "product" SET status=?, availability=?, price=?, category_id=? WHERE product_id=?');
         $stm->execute([$status, $availability, $price, $category_id, $id]);
 
         // Photo upload handling removed — uploads are disabled in the UI
@@ -30,12 +30,12 @@ if (is_post()) {
 }
 
 $id = req('id');
-$stm = $_db->prepare('SELECT p.*, c.category_name FROM Product p LEFT JOIN Category c ON p.category_id = c.category_id WHERE p.product_id = ?');
+$stm = $_db->prepare('SELECT p.*, c.category_name FROM "product" p LEFT JOIN "category" c ON p.category_id = c.category_id WHERE p.product_id = ?');
 $stm->execute([$id]);
 $p = $stm->fetch();
 if (!$p) redirect('/product/list.php');
 
-$cats = $_db->query('SELECT category_id, category_name FROM Category ORDER BY category_name')->fetchAll();
+$cats = $_db->query('SELECT category_id, category_name FROM "category" ORDER BY category_name')->fetchAll();
 
 $_title = 'Product | Detail';
 include '../head.php';

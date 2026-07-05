@@ -36,7 +36,7 @@ if (is_post() && req('id') !== null && req('unit') !== null) {
 }
 
 // Get all categories from database
-$catStmt = $_db->prepare('SELECT category_id, category_name FROM Category ORDER BY category_name ASC');
+$catStmt = $_db->prepare('SELECT category_id, category_name FROM "category" ORDER BY category_name ASC');
 $catStmt->execute();
 $categories = $catStmt->fetchAll();
 
@@ -46,7 +46,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'filter') {
     $price = $_GET['price'] ?? [];
     
     // Build query with filters
-    $sql = 'SELECT * FROM Product WHERE 1=1';
+    $sql = 'SELECT * FROM "product" WHERE 1=1';
     $args = [];
     
     if (!empty($type)) {
@@ -85,7 +85,7 @@ $type = $_GET['type'] ?? [];
 $price = $_GET['price'] ?? [];
 
 // Build main query with all filter conditions
-$sql = 'SELECT * FROM Product';
+$sql = 'SELECT * FROM "product"';
 $args = [];
 
 // Filter by category (using category_id)

@@ -10,7 +10,7 @@ if (isset($_COOKIE['remember_token'])) {
     $token = $_COOKIE['remember_token'];
 
     // Validate the token in the database
-    $stm = $_db->prepare('SELECT * FROM User WHERE remember_token = ? AND verified = 1');
+    $stm = $_db->prepare('SELECT * FROM "user" WHERE remember_token = ? AND verified = 1');
     $stm->execute([$token]);
     $u = $stm->fetch();
 
@@ -50,7 +50,7 @@ if (is_post()) {
     }
 
     if (!$_err) {
-        $stm = $_db->prepare('SELECT * FROM User WHERE email = ?');
+        $stm = $_db->prepare('SELECT * FROM "user" WHERE email = ?');
         $stm->execute([$email]);
         $u = $stm->fetch();
 
@@ -69,7 +69,7 @@ if (is_post()) {
                     $match = true;
                     if (password_needs_rehash($hash, PASSWORD_DEFAULT)) {
                         $newHash = password_hash($password, PASSWORD_DEFAULT);
-                        $stm2 = $_db->prepare('UPDATE User SET password_hash = ? WHERE user_id = ?');
+                        $stm2 = $_db->prepare('UPDATE "user" SET password_hash = ? WHERE user_id = ?');
                         $stm2->execute([$newHash, $u->user_id]);
                     }
                 }
@@ -77,7 +77,7 @@ if (is_post()) {
                 if ($hash === $password) {
                     $match = true;
                     $newHash = password_hash($password, PASSWORD_DEFAULT);
-                    $stm2 = $_db->prepare('UPDATE User SET password_hash = ? WHERE user_id = ?');
+                    $stm2 = $_db->prepare('UPDATE "user" SET password_hash = ? WHERE user_id = ?');
                     $stm2->execute([$newHash, $u->user_id]);
                 }
             }
@@ -90,7 +90,7 @@ if (is_post()) {
                     $token = bin2hex(random_bytes(32));
                     setcookie('remember_token', $token, time() + (30 * 24 * 60 * 60), '/');
 
-                    $stm = $_db->prepare('UPDATE User SET remember_token = ? WHERE user_id = ?');
+                    $stm = $_db->prepare('UPDATE "user" SET remember_token = ? WHERE user_id = ?');
                     $stm->execute([$token, $u->user_id]);
                 }
 

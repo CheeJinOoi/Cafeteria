@@ -10,8 +10,8 @@
             <?php
             $stm = $_db->prepare('
                 SELECT p.photo 
-                FROM product_order AS po
-                JOIN Product AS p ON po.product_id = p.product_id
+                FROM "product_order" AS po
+                JOIN "product" AS p ON po.product_id = p.product_id
                 WHERE po.order_id = ?
             ');
             $stm->execute([$o->order_id]);
@@ -48,9 +48,9 @@
             if ($o->fulfillment_id) {
                 $stm = $_db->prepare('
                     SELECT f.type, d.delivery_location, d.delivery_time_estimate, p.pickup_counter, p.estimated_time
-                    FROM Fulfillment f
-                    LEFT JOIN Delivery d ON f.fulfillment_id = d.fulfillment_id
-                    LEFT JOIN Pickup p ON f.fulfillment_id = p.fulfillment_id
+                    FROM "fulfillment" f
+                    LEFT JOIN "delivery" d ON f.fulfillment_id = d.fulfillment_id
+                    LEFT JOIN "pickup" p ON f.fulfillment_id = p.fulfillment_id
                     WHERE f.fulfillment_id = ?
                 ');
                 $stm->execute([$o->fulfillment_id]);

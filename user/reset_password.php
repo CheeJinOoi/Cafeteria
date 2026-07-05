@@ -18,7 +18,7 @@ if (is_post()) {
     // If no errors, process password reset
     if (empty($_err)) {
         // Fetch user by email
-        $stm = $_db->prepare('SELECT * FROM User WHERE email = ?'); // Fixed table name
+        $stm = $_db->prepare('SELECT * FROM "user" WHERE email = ?'); // Fixed table name
         $stm->execute([$email]);
         $u = $stm->fetch(); // $u is an object
 
@@ -27,11 +27,11 @@ if (is_post()) {
             $id = sha1(uniqid() . rand());
 
             // Delete old token
-            $stm = $_db->prepare('DELETE FROM token WHERE user_id = ?');
+            $stm = $_db->prepare('DELETE FROM "token" WHERE user_id = ?');
             $stm->execute([$u->user_id]);
 
             // Insert new token
-            $stm = $_db->prepare('INSERT INTO token (id, expire, user_id) VALUES (?, ADDTIME(NOW(), "00:30"), ?)');
+            $stm = $_db->prepare('INSERT INTO "token" (id, expire, user_id) VALUES (?, ADDTIME(NOW(), "00:30"), ?)');
             $stm->execute([$id, $u->user_id]);
 
             // Generate token URL

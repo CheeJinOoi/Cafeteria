@@ -35,13 +35,13 @@ if (is_post()) {
 
     // Admin or Staff marks payment as completed
     if ($btn == 'toggle_payment' && ($_user->role == 'admin' || $_user->role == 'staff')) {
-        $stm = $_db->prepare('SELECT payment_completed FROM `order` WHERE order_id = ?');
+        $stm = $_db->prepare('SELECT payment_completed FROM "order" WHERE order_id = ?');
         $stm->execute([$order_id]);
         $order = $stm->fetch();
 
         if ($order) {
             $new_status = $order->payment_completed ? 0 : 1;
-            $stm = $_db->prepare('UPDATE `order` SET payment_completed = ? WHERE order_id = ?');
+            $stm = $_db->prepare('UPDATE "order" SET payment_completed = ? WHERE order_id = ?');
             $stm->execute([$new_status, $order_id]);
         }
 
@@ -50,12 +50,12 @@ if (is_post()) {
 
     // Admin or Staff completes order
     if ($btn == 'complete' && ($_user->role == 'admin' || $_user->role == 'staff')) {
-        $stm = $_db->prepare('SELECT user_id FROM `order` WHERE order_id = ?');
+        $stm = $_db->prepare('SELECT user_id FROM "order" WHERE order_id = ?');
         $stm->execute([$order_id]);
         $order = $stm->fetch();
 
         if ($order) {
-            $stm = $_db->prepare('UPDATE `order` SET status = "Completed", action_by = ?, action_at = NOW() WHERE order_id = ?');
+            $stm = $_db->prepare('UPDATE "order" SET status = "Completed", action_by = ?, action_at = NOW() WHERE order_id = ?');
             $stm->execute([$_user->user_id, $order_id]);
         }
 
@@ -64,7 +64,7 @@ if (is_post()) {
 
     // Student, Staff or Admin cancels pending order
     if ($btn == 'cancel') {
-        $stm = $_db->prepare('SELECT user_id, status FROM `order` WHERE order_id = ?');
+        $stm = $_db->prepare('SELECT user_id, status FROM "order" WHERE order_id = ?');
         $stm->execute([$order_id]);
         $order = $stm->fetch(PDO::FETCH_OBJ); // <- important
 
@@ -74,7 +74,7 @@ if (is_post()) {
 
             if ($status === 'pending') {
                 if ($role === 'admin' || $role === 'staff' || $_user->user_id == $order->user_id) {
-                    $stm = $_db->prepare('UPDATE `order` SET status = "Cancelled", action_by = ?, action_at = NOW() WHERE order_id = ?');
+                    $stm = $_db->prepare('UPDATE "order" SET status = "Cancelled", action_by = ?, action_at = NOW() WHERE order_id = ?');
                     $stm->execute([$_user->user_id, $order_id]);
                     redirect();
                 }
@@ -91,7 +91,7 @@ if (is_post()) {
 if ($_user->role == 'staff' || $_user->role == 'admin') {
     if (is_post() && req('btn') == 'send_notification') {
         $order_id = req('order_id');
-        $stm = $_db->prepare('SELECT user_id, total_quantity, total_price FROM `order` WHERE order_id = ?');
+        $stm = $_db->prepare('SELECT user_id, total_quantity, total_price FROM "order" WHERE order_id = ?');
         $stm->execute([$order_id]);
         $order = $stm->fetch();
 
@@ -138,8 +138,8 @@ if (isset($_GET['action']) && $_GET['action'] === 'filter') {
     if ($_user->role == 'staff' || $_user->role == 'admin') {
         $query = '
             SELECT o.*, u.name AS action_by_name
-            FROM `order` o
-            LEFT JOIN `User` u ON o.action_by = u.user_id
+            FROM "order" o
+            LEFT JOIN "user" u ON o.action_by = u.user_id
             WHERE 1=1
         ';
         $params = [];
@@ -176,7 +176,7 @@ $arr = [];
 
 if ($_user->role == 'student') {
     // Students see only their own orders
-    $query = 'SELECT * FROM `order` WHERE user_id = ?';
+    $query = 'SELECT * FROM "order" WHERE user_id = ?';
     $params = [$_user->user_id];
     
     if ($filter_year) {
@@ -198,8 +198,8 @@ if ($_user->role == 'student') {
     // Staff and Admins see all orders with staff name who processed it
     $query = '
         SELECT o.*, u.name AS action_by_name
-        FROM `order` o
-        LEFT JOIN `User` u ON o.action_by = u.user_id
+        FROM "order" o
+        LEFT JOIN "user" u ON o.action_by = u.user_id
         WHERE 1=1
     ';
     $params = [];

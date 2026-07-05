@@ -27,7 +27,7 @@ class CartDB {
             } else {
                 // Insert new item
                 $stm = $this->_db->prepare('
-                    INSERT INTO cart (user_id, product_id, quantity) 
+                    INSERT INTO "cart" (user_id, product_id, quantity) 
                     VALUES (?, ?, ?)
                 ');
                 return $stm->execute([$user_id, $product_id, $quantity]);
@@ -44,7 +44,7 @@ class CartDB {
      * @return object|null Cart item object or null if not found
      */
     public function getItem($user_id, $product_id) {
-        $stm = $this->_db->prepare('SELECT * FROM cart WHERE user_id = ? AND product_id = ?');
+        $stm = $this->_db->prepare('SELECT * FROM "cart" WHERE user_id = ? AND product_id = ?');
         $stm->execute([$user_id, $product_id]);
         return $stm->fetch();
     }
@@ -57,8 +57,8 @@ class CartDB {
     public function get($user_id) {
         $stm = $this->_db->prepare('
             SELECT c.*, p.product_name, p.price, p.photo, p.status 
-            FROM cart c 
-            JOIN Product p ON c.product_id = p.product_id 
+            FROM "cart" c 
+            JOIN "product" p ON c.product_id = p.product_id 
             WHERE c.user_id = ? 
             ORDER BY c.created_at ASC
         ');
@@ -77,8 +77,8 @@ class CartDB {
                 COUNT(*) as total_items,
                 SUM(c.quantity) as total_quantity,
                 SUM(c.quantity * p.price) as total_price
-            FROM cart c
-            JOIN Product p ON c.product_id = p.product_id
+            FROM "cart" c
+            JOIN "product" p ON c.product_id = p.product_id
             WHERE c.user_id = ?
         ');
         $stm->execute([$user_id]);
@@ -98,7 +98,7 @@ class CartDB {
             return $this->remove($user_id, $product_id);
         }
         
-        $stm = $this->_db->prepare('UPDATE cart SET quantity = ? WHERE user_id = ? AND product_id = ?');
+        $stm = $this->_db->prepare('UPDATE "cart" SET quantity = ? WHERE user_id = ? AND product_id = ?');
         return $stm->execute([$quantity, $user_id, $product_id]);
     }
     
@@ -109,7 +109,7 @@ class CartDB {
      * @return bool True if successful
      */
     public function remove($user_id, $product_id) {
-        $stm = $this->_db->prepare('DELETE FROM cart WHERE user_id = ? AND product_id = ?');
+        $stm = $this->_db->prepare('DELETE FROM "cart" WHERE user_id = ? AND product_id = ?');
         return $stm->execute([$user_id, $product_id]);
     }
     
@@ -119,7 +119,7 @@ class CartDB {
      * @return bool True if successful
      */
     public function clear($user_id) {
-        $stm = $this->_db->prepare('DELETE FROM cart WHERE user_id = ?');
+        $stm = $this->_db->prepare('DELETE FROM "cart" WHERE user_id = ?');
         return $stm->execute([$user_id]);
     }
     
@@ -129,7 +129,7 @@ class CartDB {
      * @return bool True if cart is empty
      */
     public function isEmpty($user_id) {
-        $stm = $this->_db->prepare('SELECT COUNT(*) FROM cart WHERE user_id = ?');
+        $stm = $this->_db->prepare('SELECT COUNT(*) FROM "cart" WHERE user_id = ?');
         $stm->execute([$user_id]);
         return $stm->fetchColumn() == 0;
     }
@@ -140,7 +140,7 @@ class CartDB {
      * @return int Number of different products in cart
      */
     public function getItemCount($user_id) {
-        $stm = $this->_db->prepare('SELECT COUNT(*) FROM cart WHERE user_id = ?');
+        $stm = $this->_db->prepare('SELECT COUNT(*) FROM "cart" WHERE user_id = ?');
         $stm->execute([$user_id]);
         return $stm->fetchColumn();
     }
@@ -163,10 +163,10 @@ class CartDB {
      */
     public function getTotalPrice($user_id) {
         $stm = $this->_db->prepare('
-            SELECT COALESCE(SUM(c.quantity * p.price), 0) 
-            FROM cart c 
-            JOIN Product p ON c.product_id = p.product_id 
-            WHERE c.user_id = ?
+              SELECT COALESCE(SUM(c.quantity * p.price), 0) 
+              FROM "cart" c 
+              JOIN "product" p ON c.product_id = p.product_id 
+              WHERE c.user_id = ?
         ');
         $stm->execute([$user_id]);
         return (float)$stm->fetchColumn();

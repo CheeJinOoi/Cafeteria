@@ -85,7 +85,7 @@ if (is_post() && isset($_POST['add-product'])) {
 
     if (!$_err) {
         // Check if category exists, if not create it
-        $categoryStmt = $_db->prepare('SELECT category_id FROM Category WHERE category_name = ?');
+        $categoryStmt = $_db->prepare('SELECT category_id FROM "category" WHERE category_name = ?');
         $categoryStmt->execute([$category]);
         $existingCategory = $categoryStmt->fetch();
         
@@ -93,13 +93,13 @@ if (is_post() && isset($_POST['add-product'])) {
             $categoryId = $existingCategory->category_id;
         } else {
             // Create new category
-            $createCatStmt = $_db->prepare('INSERT INTO Category (category_name, description) VALUES (?, ?)');
+            $createCatStmt = $_db->prepare('INSERT INTO "category" (category_name, description) VALUES (?, ?)');
             $createCatStmt->execute([$category, 'Automatically created category']);
             $categoryId = $_db->lastInsertId();
         }
         
         // Insert new product into database
-        $sql = 'INSERT INTO Product (product_name, description, price, availability, category_id, photo, status) VALUES (?, ?, ?, ?, ?, ?, ?)';
+        $sql = 'INSERT INTO "product" (product_name, description, price, availability, category_id, photo, status) VALUES (?, ?, ?, ?, ?, ?, ?)';
         $stmt = $_db->prepare($sql);
         $stmt->execute([$name, $description, $price, $availability, $categoryId, $photoName, 'Available']);
 

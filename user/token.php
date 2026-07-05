@@ -15,8 +15,8 @@ if (!$id) {
 // Fetch token and user information
 $stm = $_db->prepare('
     SELECT t.*, u.name, u.user_id 
-    FROM token t 
-    JOIN User u ON u.user_id = t.user_id 
+    FROM "token" t 
+    JOIN "user" u ON u.user_id = t.user_id 
     WHERE t.id = ? AND t.expire > NOW()
 ');
 $stm->execute([$id]);
@@ -70,11 +70,11 @@ if (is_post()) {
     // If no errors, update password
     if (empty($_err)) {
         $hash = password_hash($password, PASSWORD_DEFAULT);
-        $_db->prepare('UPDATE User SET password_hash = ? WHERE user_id = ?')
+        $_db->prepare('UPDATE "user" SET password_hash = ? WHERE user_id = ?')
             ->execute([$hash, $t->user_id]);
 
         // Delete token
-        $_db->prepare('DELETE FROM token WHERE id = ?')->execute([$id]);
+        $_db->prepare('DELETE FROM "token" WHERE id = ?')->execute([$id]);
 
         temp('info', 'Password updated successfully. Please login.');
         redirect('/user/login.php');

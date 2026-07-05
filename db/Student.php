@@ -18,7 +18,7 @@ class StudentDB {
      */
     public function create($user_id, $student_id, $faculty = null) {
         try {
-            $stm = $this->_db->prepare('INSERT INTO Student (user_id, student_id, faculty) VALUES (?, ?, ?)');
+            $stm = $this->_db->prepare('INSERT INTO "student" (user_id, student_id, faculty) VALUES (?, ?, ?)');
             return $stm->execute([$user_id, $student_id, $faculty]);
         } catch (Exception $e) {
             return false;
@@ -31,7 +31,7 @@ class StudentDB {
      * @return object|null Student object or null if not found
      */
     public function getByUserId($user_id) {
-        $stm = $this->_db->prepare('SELECT s.*, u.name, u.email, u.phone FROM Student s JOIN User u ON s.user_id = u.user_id WHERE s.user_id = ?');
+        $stm = $this->_db->prepare('SELECT s.*, u.name, u.email, u.phone FROM "student" s JOIN "user" u ON s.user_id = u.user_id WHERE s.user_id = ?');
         $stm->execute([$user_id]);
         return $stm->fetch();
     }
@@ -42,7 +42,7 @@ class StudentDB {
      * @return object|null Student object or null if not found
      */
     public function getByStudentId($student_id) {
-        $stm = $this->_db->prepare('SELECT s.*, u.name, u.email, u.phone FROM Student s JOIN User u ON s.user_id = u.user_id WHERE s.student_id = ?');
+        $stm = $this->_db->prepare('SELECT s.*, u.name, u.email, u.phone FROM "student" s JOIN "user" u ON s.user_id = u.user_id WHERE s.student_id = ?');
         $stm->execute([$student_id]);
         return $stm->fetch();
     }
@@ -55,7 +55,7 @@ class StudentDB {
      * @return array Array of student objects
      */
     public function getAll($faculty = null, $sort = 'u.name', $dir = 'asc') {
-        $query = 'SELECT s.*, u.name, u.email, u.phone FROM Student s JOIN User u ON s.user_id = u.user_id';
+        $query = 'SELECT s.*, u.name, u.email, u.phone FROM "student" s JOIN "user" u ON s.user_id = u.user_id';
         $params = [];
         
         if ($faculty) {
@@ -95,7 +95,7 @@ class StudentDB {
         }
         
         $params[] = $user_id;
-        $query = 'UPDATE Student SET ' . implode(', ', $updates) . ' WHERE user_id = ?';
+        $query = 'UPDATE "student" SET ' . implode(', ', $updates) . ' WHERE user_id = ?';
         
         $stm = $this->_db->prepare($query);
         return $stm->execute($params);
@@ -107,7 +107,7 @@ class StudentDB {
      * @return bool True if successful
      */
     public function delete($user_id) {
-        $stm = $this->_db->prepare('DELETE FROM Student WHERE user_id = ?');
+        $stm = $this->_db->prepare('DELETE FROM "student" WHERE user_id = ?');
         return $stm->execute([$user_id]);
     }
     
@@ -118,7 +118,7 @@ class StudentDB {
      * @return bool True if student ID is unique
      */
     public function isStudentIdUnique($student_id, $exclude_user_id = null) {
-        $query = 'SELECT COUNT(*) FROM Student WHERE student_id = ?';
+        $query = 'SELECT COUNT(*) FROM "student" WHERE student_id = ?';
         $params = [$student_id];
         
         if ($exclude_user_id) {

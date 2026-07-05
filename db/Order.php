@@ -21,7 +21,7 @@ class OrderDB {
     public function create($user_id, $total_price, $total_quantity, $payment_method, $fulfillment_id = null) {
         try {
             $stm = $this->_db->prepare('
-                INSERT INTO `Order` (user_id, total_price, total_quantity, payment_method, fulfillment_id, status) 
+                INSERT INTO "order" (user_id, total_price, total_quantity, payment_method, fulfillment_id, status) 
                 VALUES (?, ?, ?, ?, ?, "Pending")
             ');
             $stm->execute([$user_id, $total_price, $total_quantity, $payment_method, $fulfillment_id]);
@@ -39,8 +39,8 @@ class OrderDB {
     public function getById($order_id) {
         $stm = $this->_db->prepare('
             SELECT o.*, u.name, u.email, u.phone 
-            FROM `Order` o 
-            JOIN User u ON o.user_id = u.user_id 
+            FROM "order" o 
+            JOIN "user" u ON o.user_id = u.user_id 
             WHERE o.order_id = ?
         ');
         $stm->execute([$order_id]);
@@ -56,7 +56,7 @@ class OrderDB {
      * @return array Array of order objects
      */
     public function getByUserId($user_id, $status = null, $sort = 'timestamp', $dir = 'desc') {
-        $query = 'SELECT o.*, u.name, u.email FROM `Order` o JOIN User u ON o.user_id = u.user_id WHERE o.user_id = ?';
+        $query = 'SELECT o.*, u.name, u.email FROM "order" o JOIN "user" u ON o.user_id = u.user_id WHERE o.user_id = ?';
         $params = [$user_id];
         
         if ($status) {
@@ -81,7 +81,7 @@ class OrderDB {
      * @return array Array of order objects
      */
     public function getAll($status = null, $sort = 'timestamp', $dir = 'desc') {
-        $query = 'SELECT o.*, u.name, u.email FROM `Order` o JOIN User u ON o.user_id = u.user_id WHERE 1=1';
+        $query = 'SELECT o.*, u.name, u.email FROM "order" o JOIN "user" u ON o.user_id = u.user_id WHERE 1=1';
         $params = [];
         
         if ($status) {
@@ -106,8 +106,8 @@ class OrderDB {
     public function getItems($order_id) {
         $stm = $this->_db->prepare('
             SELECT po.*, p.product_name, p.price 
-            FROM product_order po 
-            JOIN Product p ON po.product_id = p.product_id 
+            FROM "product_order" po 
+            JOIN "product" p ON po.product_id = p.product_id 
             WHERE po.order_id = ?
         ');
         $stm->execute([$order_id]);
@@ -125,7 +125,7 @@ class OrderDB {
     public function addItem($order_id, $product_id, $quantity, $subtotal_price) {
         try {
             $stm = $this->_db->prepare('
-                INSERT INTO product_order (order_id, product_id, quantity, subtotal_price) 
+                INSERT INTO "product_order" (order_id, product_id, quantity, subtotal_price)
                 VALUES (?, ?, ?, ?)
             ');
             return $stm->execute([$order_id, $product_id, $quantity, $subtotal_price]);
@@ -146,7 +146,7 @@ class OrderDB {
             return false;
         }
         
-        $stm = $this->_db->prepare('UPDATE `Order` SET status = ? WHERE order_id = ?');
+        $stm = $this->_db->prepare('UPDATE "order" SET status = ? WHERE order_id = ?');
         return $stm->execute([$status, $order_id]);
     }
     
@@ -157,7 +157,7 @@ class OrderDB {
      * @return bool True if successful
      */
     public function updateFulfillment($order_id, $fulfillment_id) {
-        $stm = $this->_db->prepare('UPDATE `Order` SET fulfillment_id = ? WHERE order_id = ?');
+        $stm = $this->_db->prepare('UPDATE "order" SET fulfillment_id = ? WHERE order_id = ?');
         return $stm->execute([$fulfillment_id, $order_id]);
     }
     
@@ -184,7 +184,7 @@ class OrderDB {
         }
         
         $params[] = $order_id;
-        $query = 'UPDATE `Order` SET ' . implode(', ', $updates) . ' WHERE order_id = ?';
+        $query = 'UPDATE "order" SET ' . implode(', ', $updates) . ' WHERE order_id = ?';
         
         $stm = $this->_db->prepare($query);
         return $stm->execute($params);
@@ -196,7 +196,7 @@ class OrderDB {
      * @return bool True if successful
      */
     public function delete($order_id) {
-        $stm = $this->_db->prepare('DELETE FROM `Order` WHERE order_id = ?');
+        $stm = $this->_db->prepare('DELETE FROM "order" WHERE order_id = ?');
         return $stm->execute([$order_id]);
     }
     
@@ -216,10 +216,10 @@ class OrderDB {
      * @return array Array of order objects
      */
     public function getByDateRange($start_date, $end_date) {
-        $query = 'SELECT o.*, u.name, u.email FROM `Order` o 
-                  JOIN User u ON o.user_id = u.user_id 
-                  WHERE DATE(o.timestamp) BETWEEN ? AND ? 
-                  ORDER BY o.timestamp DESC';
+        $query = 'SELECT o.*, u.name, u.email FROM "order" o 
+              JOIN "user" u ON o.user_id = u.user_id 
+              WHERE DATE(o.timestamp) BETWEEN ? AND ? 
+              ORDER BY o.timestamp DESC';
         
         $stm = $this->_db->prepare($query);
         $stm->execute([$start_date, $end_date]);

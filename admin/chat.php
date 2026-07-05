@@ -16,7 +16,7 @@ if ($is_read_exists) {
         (SELECT created_at FROM chat_messages WHERE id = (SELECT MAX(id) FROM chat_messages WHERE user_id = c.user_id)) as last_timestamp,
         (SELECT COUNT(*) FROM chat_messages WHERE user_id = c.user_id AND sender = "user" AND is_read = 0) AS unread_count
         FROM chat_messages c 
-        JOIN `User` u ON c.user_id = u.user_id
+        JOIN "user" u ON c.user_id = u.user_id
         WHERE u.role = "student"
         ORDER BY last_timestamp DESC, c.user_id
     ');
@@ -27,7 +27,7 @@ if ($is_read_exists) {
         (SELECT created_at FROM chat_messages WHERE id = (SELECT MAX(id) FROM chat_messages WHERE user_id = c.user_id)) as last_timestamp,
         0 AS unread_count
         FROM chat_messages c 
-        JOIN `User` u ON c.user_id = u.user_id
+        JOIN "user" u ON c.user_id = u.user_id
         WHERE u.role = "student"
         ORDER BY last_timestamp DESC, c.user_id
     ');

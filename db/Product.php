@@ -23,7 +23,7 @@ class ProductDB {
     public function create($product_name, $description, $price, $availability, $category_id, $photo = null, $status = 'Available') {
         try {
             $stm = $this->_db->prepare('
-                INSERT INTO Product (product_name, description, price, availability, category_id, photo, status) 
+                INSERT INTO "product" (product_name, description, price, availability, category_id, photo, status) 
                 VALUES (?, ?, ?, ?, ?, ?, ?)
             ');
             $stm->execute([$product_name, $description, $price, $availability, $category_id, $photo, $status]);
@@ -41,8 +41,8 @@ class ProductDB {
     public function getById($product_id) {
         $stm = $this->_db->prepare('
             SELECT p.*, c.category_name 
-            FROM Product p 
-            LEFT JOIN Category c ON p.category_id = c.category_id 
+            FROM "product" p 
+            LEFT JOIN "category" c ON p.category_id = c.category_id 
             WHERE p.product_id = ?
         ');
         $stm->execute([$product_id]);
@@ -58,7 +58,7 @@ class ProductDB {
      * @return array Array of product objects
      */
     public function getAll($category_id = null, $status = null, $sort = 'product_name', $dir = 'asc') {
-        $query = 'SELECT p.*, c.category_name FROM Product p LEFT JOIN Category c ON p.category_id = c.category_id WHERE 1=1';
+        $query = 'SELECT p.*, c.category_name FROM "product" p LEFT JOIN "category" c ON p.category_id = c.category_id WHERE 1=1';
         $params = [];
         
         if ($category_id) {
@@ -110,9 +110,9 @@ class ProductDB {
      * @return array Array of matching product objects
      */
     public function search($search, $sort = 'product_name', $dir = 'asc') {
-        $query = 'SELECT p.*, c.category_name FROM Product p LEFT JOIN Category c ON p.category_id = c.category_id 
-                  WHERE p.product_name LIKE ? OR p.description LIKE ? 
-                  ORDER BY ' . (in_array($sort, ['product_name', 'price']) ? $search : 'product_name') . ' ' . (strtolower($dir) === 'desc' ? 'DESC' : 'ASC');
+        $query = 'SELECT p.*, c.category_name FROM "product" p LEFT JOIN "category" c ON p.category_id = c.category_id 
+              WHERE p.product_name LIKE ? OR p.description LIKE ? 
+              ORDER BY ' . (in_array($sort, ['product_name', 'price']) ? $search : 'product_name') . ' ' . (strtolower($dir) === 'desc' ? 'DESC' : 'ASC');
         
         $search_term = "%$search%";
         $stm = $this->_db->prepare($query);
@@ -143,7 +143,7 @@ class ProductDB {
         }
         
         $params[] = $product_id;
-        $query = 'UPDATE Product SET ' . implode(', ', $updates) . ' WHERE product_id = ?';
+        $query = 'UPDATE "product" SET ' . implode(', ', $updates) . ' WHERE product_id = ?';
         
         $stm = $this->_db->prepare($query);
         return $stm->execute($params);
@@ -156,7 +156,7 @@ class ProductDB {
      * @return bool True if successful
      */
     public function updateAvailability($product_id, $quantity) {
-        $stm = $this->_db->prepare('UPDATE Product SET availability = availability + ? WHERE product_id = ?');
+        $stm = $this->_db->prepare('UPDATE "product" SET availability = availability + ? WHERE product_id = ?');
         return $stm->execute([$quantity, $product_id]);
     }
     
@@ -166,7 +166,7 @@ class ProductDB {
      * @return bool True if successful
      */
     public function delete($product_id) {
-        $stm = $this->_db->prepare('DELETE FROM Product WHERE product_id = ?');
+        $stm = $this->_db->prepare('DELETE FROM "product" WHERE product_id = ?');
         return $stm->execute([$product_id]);
     }
     
@@ -176,9 +176,9 @@ class ProductDB {
      * @return array Array of low stock product objects
      */
     public function getLowStock($threshold = 5) {
-        $query = 'SELECT p.*, c.category_name FROM Product p 
-                  LEFT JOIN Category c ON p.category_id = c.category_id 
-                  WHERE p.availability <= ? AND p.status = "Available"
+        $query = 'SELECT p.*, c.category_name FROM "product" p 
+              LEFT JOIN "category" c ON p.category_id = c.category_id 
+              WHERE p.availability <= ? AND p.status = "Available"
                   ORDER BY p.availability ASC';
         
         $stm = $this->_db->prepare($query);
@@ -193,7 +193,7 @@ class ProductDB {
      * @return bool True if product name is unique
      */
     public function isProductNameUnique($product_name, $exclude_product_id = null) {
-        $query = 'SELECT COUNT(*) FROM Product WHERE product_name = ?';
+        $query = 'SELECT COUNT(*) FROM "product" WHERE product_name = ?';
         $params = [$product_name];
         
         if ($exclude_product_id) {

@@ -79,7 +79,7 @@ if (is_post()) {
     if (!$_err) {
         // (1) Insert into User table
         $stm = $_db->prepare('
-            INSERT INTO User (name, email, phone, password_hash, role)
+            INSERT INTO "user" (name, email, phone, password_hash, role)
             VALUES (?, ?, ?, ?, ?)
         ');
         $user_id = null;
@@ -93,7 +93,7 @@ if (is_post()) {
         if ($user_id && !$_err) {
             // (2) Insert into Student table
             $stm = $_db->prepare('
-                INSERT INTO Student (user_id, student_id, faculty)
+                INSERT INTO "student" (user_id, student_id, faculty)
                 VALUES (?, ?, ?)
             ');
             $autoStudentId = 'S' . str_pad((string)$user_id, 4, '0', STR_PAD_LEFT);

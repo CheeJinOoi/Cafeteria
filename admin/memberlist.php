@@ -8,7 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($userId && $action) {
         if ($action === 'delete') {
-            $stm = $_db->prepare('DELETE FROM User WHERE user_id = ?');
+            $stm = $_db->prepare('DELETE FROM "user" WHERE user_id = ?');
             if ($stm->execute([$userId])) {
                 echo json_encode(['success' => true, 'message' => 'Student deleted successfully.']);
             } else {
@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         } else {
             $blocked = ($action === 'block') ? 1 : 0;
-            $stm = $_db->prepare('UPDATE User SET blocked = ? WHERE user_id = ?');
+            $stm = $_db->prepare('UPDATE "user" SET blocked = ? WHERE user_id = ?');
             if ($stm->execute([$blocked, $userId])) {
                 echo json_encode(['success' => true, 'message' => 'Student status updated successfully.']);
             } else {
@@ -43,8 +43,8 @@ if (isset($_GET['action']) && $_GET['action'] === 'load') {
     }
     
     $sql = 'SELECT u.*, s.student_id
-        FROM User u
-        LEFT JOIN Student s ON u.user_id = s.user_id
+        FROM "user" u
+        LEFT JOIN "student" s ON u.user_id = s.user_id
         WHERE u.role = ? AND u.blocked = ?';
 
     $params = ['student', $blocked];

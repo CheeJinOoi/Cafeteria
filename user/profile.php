@@ -5,7 +5,7 @@ $_user = $_SESSION['users'] ?? null;
 auth();
 
 if (is_get()) {
-    $stm = $_db->prepare('SELECT * FROM User WHERE user_id = ?');
+    $stm = $_db->prepare('SELECT * FROM "user" WHERE user_id = ?');
     $stm->execute([$_user->user_id]);
     $u = $stm->fetch();
 
@@ -17,7 +17,7 @@ if (is_get()) {
     extract((array)$u);
     
     if ($_user->role === 'staff') {
-        $staffStm = $_db->prepare('SELECT * FROM Staff WHERE user_id = ?');
+        $staffStm = $_db->prepare('SELECT * FROM "staff" WHERE user_id = ?');
         $staffStm->execute([$_user->user_id]);
         $staff = $staffStm->fetch();
         if ($staff) {
@@ -25,7 +25,7 @@ if (is_get()) {
             $department = $staff->department;
         }
     } elseif ($_user->role === 'student') {
-        $studentStm = $_db->prepare('SELECT * FROM Student WHERE user_id = ?');
+        $studentStm = $_db->prepare('SELECT * FROM "student" WHERE user_id = ?');
         $studentStm->execute([$_user->user_id]);
         $student = $studentStm->fetch();
         if ($student) {
@@ -49,7 +49,7 @@ if (is_post()) {
     } else if (!is_email($email)) {
         $errors['email'] = 'Invalid email';
     } else {
-        $stm = $_db->prepare('SELECT COUNT(*) FROM User WHERE email = ? AND user_id != ?');
+        $stm = $_db->prepare('SELECT COUNT(*) FROM "user" WHERE email = ? AND user_id != ?');
         $stm->execute([$email, $_user->user_id]);
         if ($stm->fetchColumn() > 0) {
             $errors['email'] = 'Duplicated';
@@ -74,7 +74,7 @@ if (is_post()) {
     if (!empty($errors)) {
         $_err = $errors;
     } else {
-        $stm = $_db->prepare('UPDATE User SET email = ?, name = ?, phone = ? WHERE user_id = ?');
+        $stm = $_db->prepare('UPDATE "user" SET email = ?, name = ?, phone = ? WHERE user_id = ?');
         $stm->execute([$email, $name, $phone, $_user->user_id]);
 
         $_user->email = $email;
@@ -84,7 +84,7 @@ if (is_post()) {
         if ($_user->role === 'staff') {
             $staff_id = req('staff_id');
             $department = req('department');
-            $staffStm = $_db->prepare('UPDATE Staff SET staff_id = ?, department = ? WHERE user_id = ?');
+            $staffStm = $_db->prepare('UPDATE "staff" SET staff_id = ?, department = ? WHERE user_id = ?');
             $staffStm->execute([$staff_id, $department, $_user->user_id]);
         }
 

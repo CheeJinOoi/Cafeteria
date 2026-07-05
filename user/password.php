@@ -17,7 +17,7 @@ if (is_post()) {
     } else if (strlen($password) < 6 || strlen($password) > 20) {
         $_err['password'] = 'Between 6-20 characters';
     } else {
-        $stm = $_db->prepare('SELECT password_hash FROM User WHERE user_id = ?');
+        $stm = $_db->prepare('SELECT password_hash FROM "user" WHERE user_id = ?');
         $stm->execute([$_user->user_id]);
         $u = $stm->fetch();
         $hash = $u ? $u->password_hash : null;
@@ -74,7 +74,7 @@ if (is_post()) {
     // If no error, proceed to update password
     if (!$_err) {
         $newHash = password_hash($new_password, PASSWORD_DEFAULT);
-        $stm = $_db->prepare('UPDATE User SET password_hash = ? WHERE user_id = ?');
+        $stm = $_db->prepare('UPDATE "user" SET password_hash = ? WHERE user_id = ?');
         $stm->execute([$newHash, $_user->user_id]);
         
         temp('info', 'Password updated successfully');

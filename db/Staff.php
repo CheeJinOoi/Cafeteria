@@ -18,7 +18,7 @@ class StaffDB {
      */
     public function create($user_id, $staff_id, $department = null) {
         try {
-            $stm = $this->_db->prepare('INSERT INTO Staff (user_id, staff_id, department) VALUES (?, ?, ?)');
+            $stm = $this->_db->prepare('INSERT INTO "staff" (user_id, staff_id, department) VALUES (?, ?, ?)');
             return $stm->execute([$user_id, $staff_id, $department]);
         } catch (Exception $e) {
             return false;
@@ -31,7 +31,7 @@ class StaffDB {
      * @return object|null Staff object or null if not found
      */
     public function getByUserId($user_id) {
-        $stm = $this->_db->prepare('SELECT s.*, u.name, u.email, u.phone FROM Staff s JOIN User u ON s.user_id = u.user_id WHERE s.user_id = ?');
+        $stm = $this->_db->prepare('SELECT s.*, u.name, u.email, u.phone FROM "staff" s JOIN "user" u ON s.user_id = u.user_id WHERE s.user_id = ?');
         $stm->execute([$user_id]);
         return $stm->fetch();
     }
@@ -42,7 +42,7 @@ class StaffDB {
      * @return object|null Staff object or null if not found
      */
     public function getByStaffId($staff_id) {
-        $stm = $this->_db->prepare('SELECT s.*, u.name, u.email, u.phone FROM Staff s JOIN User u ON s.user_id = u.user_id WHERE s.staff_id = ?');
+        $stm = $this->_db->prepare('SELECT s.*, u.name, u.email, u.phone FROM "staff" s JOIN "user" u ON s.user_id = u.user_id WHERE s.staff_id = ?');
         $stm->execute([$staff_id]);
         return $stm->fetch();
     }
@@ -55,7 +55,7 @@ class StaffDB {
      * @return array Array of staff objects
      */
     public function getAll($department = null, $sort = 'u.name', $dir = 'asc') {
-        $query = 'SELECT s.*, u.name, u.email, u.phone FROM Staff s JOIN User u ON s.user_id = u.user_id';
+        $query = 'SELECT s.*, u.name, u.email, u.phone FROM "staff" s JOIN "user" u ON s.user_id = u.user_id';
         $params = [];
         
         if ($department) {
@@ -95,7 +95,7 @@ class StaffDB {
         }
         
         $params[] = $user_id;
-        $query = 'UPDATE Staff SET ' . implode(', ', $updates) . ' WHERE user_id = ?';
+        $query = 'UPDATE "staff" SET ' . implode(', ', $updates) . ' WHERE user_id = ?';
         
         $stm = $this->_db->prepare($query);
         return $stm->execute($params);
@@ -107,7 +107,7 @@ class StaffDB {
      * @return bool True if successful
      */
     public function delete($user_id) {
-        $stm = $this->_db->prepare('DELETE FROM Staff WHERE user_id = ?');
+        $stm = $this->_db->prepare('DELETE FROM "staff" WHERE user_id = ?');
         return $stm->execute([$user_id]);
     }
     
@@ -118,7 +118,7 @@ class StaffDB {
      * @return bool True if staff ID is unique
      */
     public function isStaffIdUnique($staff_id, $exclude_user_id = null) {
-        $query = 'SELECT COUNT(*) FROM Staff WHERE staff_id = ?';
+        $query = 'SELECT COUNT(*) FROM "staff" WHERE staff_id = ?';
         $params = [$staff_id];
         
         if ($exclude_user_id) {
