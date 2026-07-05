@@ -1,11 +1,5 @@
-# Python
 .venv/
 __pycache__/
 *.pyc
-
-# Sensitive data (IMPORTANT)
 database.txt
-
-# OS junk
 .DS_Store
-Thumbs.dbgit rm --cached database.txt
