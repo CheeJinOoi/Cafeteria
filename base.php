@@ -158,18 +158,19 @@ function auth(...$roles) {
 // ============================================================================
 try {
     $_db = new PDO(
-        'mysql:host=foodapp-db.czqkukkoou0v.us-east-1.rds.amazonaws.com;dbname=foodapp_db;charset=utf8mb4',
-        'admin',
-        'tSwC0wA8XLX01iF',
+        "pgsql:host=db.pjyahabtrasdwsrvxhzi.supabase.co;port=5432;dbname=postgres",
+        "postgres",
+        "Q9DZ57j2vpwCSi1n", // Replace with your actual Supabase database password
         [
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_OBJ,
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, // enable error reporting
-            PDO::ATTR_EMULATE_PREPARES => false,         // use real prepared statements
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_EMULATE_PREPARES => false,
         ]
     );
 
     // Optional test
-    // echo "Connected to RDS successfully!";
+    // echo "Connected to Supabase successfully!";
+
 } catch (PDOException $e) {
     die("Connection failed: " . $e->getMessage());
 }

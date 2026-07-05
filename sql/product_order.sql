@@ -1,21 +1,19 @@
 -- Product Order Junction Table SQL
--- Import this file into PhpMyAdmin
+-- Import this file into PostgreSQL
 
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
-START TRANSACTION;
-SET time_zone = "+00:00";
+BEGIN;
 
-CREATE TABLE IF NOT EXISTS `product_order` (
-    `order_id` INT,
-    `product_id` INT,
-    `quantity` INT NOT NULL,
-    `subtotal_price` DECIMAL(10,2) NOT NULL,
-    PRIMARY KEY (`order_id`, `product_id`),
-    FOREIGN KEY (`order_id`) REFERENCES `Order`(`order_id`) ON DELETE CASCADE,
-    FOREIGN KEY (`product_id`) REFERENCES `Product`(`product_id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+CREATE TABLE IF NOT EXISTS "product_order" (
+    "order_id" INTEGER,
+    "product_id" INTEGER,
+    "quantity" INTEGER NOT NULL,
+    "subtotal_price" DECIMAL(10,2) NOT NULL,
+    PRIMARY KEY ("order_id", "product_id"),
+    CONSTRAINT fk_product_order_order FOREIGN KEY ("order_id") REFERENCES "Order"("order_id") ON DELETE CASCADE,
+    CONSTRAINT fk_product_order_product FOREIGN KEY ("product_id") REFERENCES "Product"("product_id") ON DELETE CASCADE
+);
 
-INSERT INTO `product_order` (`order_id`, `product_id`, `quantity`, `subtotal_price`) VALUES
+INSERT INTO "product_order" ("order_id", "product_id", "quantity", "subtotal_price") VALUES
 (1, 1, 2, 14.00),
 (1, 13, 1, 5.00),
 (1, 18, 1, 3.00),

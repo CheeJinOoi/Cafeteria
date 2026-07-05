@@ -1,6 +1,6 @@
 CREATE TABLE token (
     id VARCHAR(40) PRIMARY KEY,
-    expire DATETIME NOT NULL,
-    user_id INT NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES User(user_id) ON DELETE CASCADE
+    expire TIMESTAMP NOT NULL,
+    user_id INTEGER NOT NULL,
+    CONSTRAINT fk_token_user FOREIGN KEY (user_id) REFERENCES "User"(user_id) ON DELETE CASCADE
 );
