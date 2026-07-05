@@ -351,17 +351,17 @@
         $unread_notifications_count = 0;
         
         if ($_user && $_user->role == 'student') {
-            $stm = $_db->prepare('SELECT COUNT(*) as cnt FROM "order" WHERE user_id = ? AND (status IS NULL OR status = "Pending")');
+            $stm = $_db->prepare('SELECT COUNT(*) as cnt FROM "order" WHERE user_id = ? AND (status IS NULL OR status = \'Pending\')');
             $stm->execute([$_user->user_id]);
             $result = $stm->fetch();
             $pending_orders_count = $result?->cnt ?? 0;
             
-            $stm = $_db->prepare('SELECT COUNT(*) as cnt FROM notifications WHERE user_id = ? AND is_read = 0');
+            $stm = $_db->prepare('SELECT COUNT(*) as cnt FROM notifications WHERE user_id = ? AND is_read = false');
             $stm->execute([$_user->user_id]);
             $nres = $stm->fetch();
             $unread_notifications_count = $nres?->cnt ?? 0;
         } elseif ($_user && ($_user->role == 'staff' || $_user->role == 'admin')) {
-            $stm = $_db->query('SELECT COUNT(*) as cnt FROM "order" WHERE status IS NULL OR status = "Pending"');
+            $stm = $_db->query('SELECT COUNT(*) as cnt FROM "order" WHERE status IS NULL OR status = \'Pending\'');
             $result = $stm->fetch();
             $pending_orders_count = $result?->cnt ?? 0;
         }
