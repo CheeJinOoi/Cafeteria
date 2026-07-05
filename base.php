@@ -157,10 +157,20 @@ function auth(...$roles) {
 // Database Setups and Functions
 // ============================================================================
 try {
+    $dbDsn = getenv('DB_DSN') ?: sprintf(
+        'pgsql:host=%s;port=%s;dbname=%s',
+        getenv('DB_HOST') ?: 'localhost',
+        getenv('DB_PORT') ?: '5432',
+        getenv('DB_NAME') ?: 'postgres'
+    );
+
+    $dbUser = getenv('DB_USERNAME') ?: 'postgres';
+    $dbPass = getenv('DB_PASSWORD') ?: '';
+
     $_db = new PDO(
-        "pgsql:host=db.pjyahabtrasdwsrvxhzi.supabase.co;port=5432;dbname=postgres",
-        "postgres",
-        "Q9DZ57j2vpwCSi1n", // Replace with your actual Supabase database password
+        $dbDsn,
+        $dbUser,
+        $dbPass,
         [
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_OBJ,
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
