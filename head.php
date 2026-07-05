@@ -307,7 +307,7 @@
     if (!isset($unread_notifications_count)) {
         $unread_notifications_count = 0;
         if ($_user && $_user->role == 'student') {
-            $stm = $_db->prepare('SELECT COUNT(*) as cnt FROM notifications WHERE user_id = ? AND is_read = 0');
+            $stm = $_db->prepare('SELECT COUNT(*) as cnt FROM notifications WHERE user_id = ? AND is_read = false');
             $stm->execute([$_user->user_id]);
             $nres = $stm->fetch();
             $unread_notifications_count = $nres?->cnt ?? 0;
