@@ -1,0 +1,190 @@
+================================================================================
+SQL FILES IMPORT ORDER FOR PHPMYADMIN
+================================================================================
+
+IMPORTANT: Import these SQL files in the following order to avoid foreign key errors!
+
+Step 1: Create Database (if not exists)
+   File: migration_new_schema.sql
+   Note: This creates the database 'assignment' and all tables
+
+Step 2: Alternative - Import Individual Tables (in this order)
+   1. User.sql                 (Base user table - NO FOREIGN KEYS)
+   2. Student.sql              (Depends on User)
+   3. Staff.sql                (Depends on User)
+   4. Category.sql             (NO FOREIGN KEYS)
+   5. Product.sql              (Depends on Category)
+   6. Order.sql                (Depends on User)
+   7. product_order.sql        (Depends on Order and Product)
+   8. Payment.sql              (Depends on Order)
+   9. Fulfillment.sql          (NO FOREIGN KEYS)
+   10. Delivery.sql            (Depends on Fulfillment)
+   11. Pickup.sql              (Depends on Fulfillment)
+   12. Cart.sql                (Depends on User and Product)
+   13. Admin.sql
+   14. token.sql
+
+================================================================================
+HOW TO IMPORT IN PHPMYADMIN
+================================================================================
+
+METHOD 1: Import Complete Schema at Once
+   1. Open PhpMyAdmin
+   2. Click on "Import" tab
+   3. Select file: migration_new_schema.sql
+   4. Click "Go" to import
+   5. All tables created with data!
+
+METHOD 2: Import Individual Table Files
+   1. Open PhpMyAdmin
+   2. Select database: assignment
+   3. Click on "Import" tab
+   4. Select file: User.sql (first file)
+   5. Click "Go"
+   6. Repeat for other files in order listed above
+   7. Make sure to use correct order!
+
+METHOD 3: Import via Command Line
+   mysql -u root -p assignment < migration_new_schema.sql
+
+================================================================================
+FILE DESCRIPTIONS
+================================================================================
+
+User.sql                 → 4 sample users (admin, 2 students, 1 staff)
+Student.sql              → 2 student records linked to User table
+Staff.sql                → 1 staff record linked to User table
+Category.sql             → 2 categories (Beverages, Ice Cream)
+Product.sql              → 20 products with names, prices, photos
+Order.sql                → 4 sample orders
+product_order.sql        → Products in orders (order items)
+Payment.sql              → Payment records for completed orders
+Fulfillment.sql          → Fulfillment types (delivery/pickup)
+Delivery.sql             → 3 delivery records
+Pickup.sql               → 1 pickup record
+Cart.sql                 → 4 sample items in shopping carts
+ChatMessages.sql         → 7 chat messages between users and admin
+
+================================================================================
+SAMPLE DATA INCLUDED
+================================================================================
+
+USERS:
+  ID 1: Irvin (Admin)
+  ID 2: John Doe (Student)
+  ID 3: Jane Smith (Student)
+  ID 4: Dr. Sarah (Staff)
+
+STUDENTS:
+  ID 2: John Doe - Student ID S0001, Faculty of Science
+  ID 3: Jane Smith - Student ID S0002, Faculty of Engineering
+
+PRODUCTS:
+  - 12 Beverages (milk tea, fruit tea, lemonade)
+  - 8 Ice Cream items (sundaes, vanilla, matcha, chocolate)
+  - All with prices, stock levels, and photos
+
+ORDERS:
+  - 4 orders from students
+  - Mix of Pending and Completed status
+  - Different payment methods
+
+CART:
+  - John Doe: 1x Milk Tea, 2x Chocolate Sundae
+  - Jane Smith: 1x Original Milk Tea, 3x Lemonade
+
+CHAT MESSAGES:
+  - Conversation between John and admin (4 messages)
+  - Conversation between Jane and admin (3 messages)
+  - Mix of read/unread messages
+
+================================================================================
+IMPORTANT NOTES
+================================================================================
+
+1. FOREIGN KEY CONSTRAINTS:
+   - All tables use CASCADE DELETE
+   - Deleting a User will delete related Student, Staff, Order, Cart, ChatMessages
+   - Deleting an Order will delete related product_order and Payment records
+
+2. UNIQUE CONSTRAINTS:
+   - Email must be unique in User table
+   - Student ID must be unique in Student table
+   - Staff ID must be unique in Staff table
+   - Each user can have one cart item per product (user_product combo)
+
+3. TIMESTAMPS:
+   - All tables have created_at timestamps
+   - Order and Payment have transaction times
+   - Chat messages have creation timestamps
+
+4. DEFAULT VALUES:
+   - User verified: false (0) by default, except for sample data
+   - Order status: Pending by default
+   - Cart item created_at: CURRENT_TIMESTAMP
+
+5. DATA TYPES CHANGED FROM OLD SCHEMA:
+   - user_id: CHAR(5) → INT AUTO_INCREMENT
+   - item_id: VARCHAR(10) → product_id INT AUTO_INCREMENT
+   - Cart now uses product_id instead of item_id
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+
+ERROR: "Table already exists"
+  Solution: Drop the existing table first, then import
+  Command: DROP TABLE tablename;
+
+ERROR: "Foreign key constraint fails"
+  Solution: Import tables in correct order (see above)
+  or import migration_new_schema.sql which creates all at once
+
+ERROR: "Unknown column 'product_id'"
+  Solution: Make sure Product.sql was imported before product_order.sql
+
+ERROR: "Access denied"
+  Solution: Check your MySQL username/password in PhpMyAdmin
+
+ERROR: "Database does not exist"
+  Solution: Import migration_new_schema.sql first (creates database)
+  or use phpmyadmin to create database 'assignment'
+
+================================================================================
+AFTER IMPORT - VERIFY DATA
+================================================================================
+
+1. Check tables created:
+   SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES 
+   WHERE TABLE_SCHEMA = 'assignment';
+
+2. Check user data:
+   SELECT * FROM User;
+
+3. Check products:
+   SELECT * FROM Product;
+
+4. Check orders:
+   SELECT * FROM Order;
+
+5. Check cart:
+   SELECT * FROM cart;
+
+6. Check chat messages:
+   SELECT * FROM chat_messages;
+
+================================================================================
+NEXT STEPS
+================================================================================
+
+After importing SQL files:
+
+1. Update base.php with correct MySQL credentials
+2. Include CRUD classes from /db/ directory in your controllers
+3. Start using ProductDB, CartDB, OrderDB, etc.
+4. Test CRUD operations
+5. Begin integrating with your PHP application
+
+See DB_CLASSES_GUIDE.md for usage examples!
+
+================================================================================
