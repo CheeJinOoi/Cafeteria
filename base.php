@@ -156,87 +156,16 @@ function auth(...$roles) {
 // ============================================================================
 // Database Setups and Functions
 // ============================================================================
-function build_pdo_dsn_from_url($url) {
-    $parsed = parse_url($url);
-    if (!$parsed || empty($parsed['host'])) {
-        return null;
-    }
+$_db = new PDO(
+    "pgsql:host=localhost;port=5432;dbname=cafeteria",
+    "postgres",
+    "cheejin"
+);
 
-    $scheme = $parsed['scheme'] ?? '';
-    if (!in_array($scheme, ['postgres', 'postgresql'], true)) {
-        return null;
-    }
+$_db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$_db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_OBJ);
+$pdo = $_db;
 
-    $host = $parsed['host'];
-    $port = $parsed['port'] ?? 5432;
-    $dbname = ltrim($parsed['path'] ?? '', '/');
-    $query = [];
-    parse_str($parsed['query'] ?? '', $query);
-
-    $dsn = "pgsql:host=$host;port=$port;dbname=$dbname";
-    if (!empty($query['sslmode'])) {
-        $dsn .= ';sslmode=' . $query['sslmode'];
-    }
-
-    return $dsn;
-}
-
-try {
-    $dbDsn = getenv('DB_DSN') ?: getenv('DATABASE_URL') ?: '';
-
-    if (!empty($dbDsn) && str_contains($dbDsn, '://')) {
-        $dbDsn = build_pdo_dsn_from_url($dbDsn) ?: $dbDsn;
-    }
-
-    if (empty($dbDsn)) {
-        $dbDsn = sprintf(
-            'pgsql:host=%s;port=%s;dbname=%s;sslmode=require',
-            getenv('DB_HOST') ?: 'localhost',
-            getenv('DB_PORT') ?: '5432',
-            getenv('DB_NAME') ?: 'postgres'
-        );
-    }
-
-    $dbUser = getenv('DB_USERNAME') ?: getenv('DB_USER') ?: 'postgres';
-    $dbPass = getenv('DB_PASSWORD') ?: getenv('DB_PASS') ?: '';
-
-    $_db = new PDO(
-        $dbDsn,
-        $dbUser,
-        $dbPass,
-        [
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_OBJ,
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_EMULATE_PREPARES => false,
-        ]
-    );
-
-    // Optional test
-    // echo "Connected to Supabase successfully!";
-
-} catch (PDOException $e) {
-    die("Connection failed: " . $e->getMessage());
-}
-
-
-function is_unique($value, $table, $field) {
-    global $_db;
-    // Normalize table name to lowercase and quote it for SQL identifiers
-    $t = strtolower($table);
-    $t = '"' . trim($t, '"') . '"';
-    $stm = $_db->prepare("SELECT COUNT(*) FROM $t WHERE $field = ?");
-    $stm->execute([$value]);
-    return $stm->fetchColumn() == 0;
-}
-
-function is_exists($value, $table, $field) {
-    global $_db;
-    $t = strtolower($table);
-    $t = '"' . trim($t, '"') . '"';
-    $stm = $_db->prepare("SELECT COUNT(*) FROM $t WHERE $field = ?");
-    $stm->execute([$value]);
-    return $stm->fetchColumn() > 0;
-}
 
 // ============================================================================
 // SHOPPING CART MANAGEMENT

@@ -5,7 +5,7 @@ $_title = 'Support Chat';
 include '../head.php';
 
 $stm = $_db->prepare('SELECT * FROM chat_messages WHERE user_id = ? ORDER BY created_at ASC');
-$stm->execute([$_SESSION['user_id']]);
+$stm->execute([$_user->user_id]);
 $messages = $stm->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
@@ -285,6 +285,112 @@ $messages = $stm->fetchAll(PDO::FETCH_ASSOC);
         max-width: 85%;
     }
 }
+
+body {
+    background: #f4f6f8;
+}
+
+.chat-container {
+    border: 1px solid #e5e9ef;
+    border-radius: 16px;
+    box-shadow: 0 14px 40px rgba(28, 39, 53, 0.08);
+    background: #fbfcfd;
+}
+
+.chat-header {
+    padding: 22px 26px;
+    background: #17212b;
+    border-bottom: 0;
+}
+
+.chat-header h2 {
+    color: #fff;
+    font-size: 18px;
+    letter-spacing: .01em;
+}
+
+.chat-header p {
+    color: #aebbc8;
+}
+
+#chat-messages {
+    padding: 24px 26px;
+    background: #f8fafb;
+    gap: 8px;
+}
+
+.message-bubble {
+    padding: 12px 16px;
+    border-radius: 16px;
+    box-shadow: 0 2px 6px rgba(28, 39, 53, 0.06);
+}
+
+.message.user .message-bubble {
+    background: #d4af37;
+}
+
+.message.admin .message-bubble {
+    background: #fff;
+    border: 1px solid #e3e8ee;
+}
+
+#chat-input-container {
+    padding: 18px 22px 22px;
+    background: #fff;
+}
+
+#chat-input {
+    border-color: #d9e0e7;
+    background: #f8fafb;
+}
+
+#send-button {
+    padding: 11px 22px;
+    background: #17212b;
+    color: #fff;
+}
+
+#send-button:hover {
+    background: #263746;
+}
+
+.file-input-label {
+    background: #eef2f5;
+    color: #526171;
+}
+
+.chat-container {
+    width: min(960px, calc(100% - 32px));
+    min-height: 620px;
+    margin: 28px auto;
+}
+
+.message-bubble,
+.message-bubble * {
+    color: #111820 !important;
+}
+
+.message-bubble {
+    max-width: min(70%, 560px);
+    line-height: 1.55;
+}
+
+.message-time {
+    color: #71808f;
+}
+
+#chat-input {
+    color: #111820;
+    min-height: 46px;
+}
+
+#chat-input::placeholder {
+    color: #84909c;
+}
+
+.empty-chat {
+    color: #71808f;
+}
 </style>
 
 <div class="chat-container">
@@ -354,6 +460,7 @@ const sendButton = document.getElementById('send-button');
 const fileUpload = document.getElementById('file-upload');
 const attachmentPreview = document.getElementById('attachment-preview');
 let selectedFiles = [];
+let lastMessageId = <?= !empty($messages) ? (int) end($messages)['id'] : 0 ?>;
 
 function escapeHtml(text) {
     const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
@@ -362,7 +469,46 @@ function escapeHtml(text) {
 
 window.addEventListener('load', () => {
     chatMessages.scrollTop = chatMessages.scrollHeight;
+    setInterval(pollMessages, 2000);
 });
+
+function messageHtml(msg) {
+    let content = '';
+    if (msg.message) content += `<div class="message-bubble">${escapeHtml(msg.message)}</div>`;
+    if (msg.file_data) {
+        try {
+            const files = typeof msg.file_data === 'string' ? JSON.parse(msg.file_data) : msg.file_data;
+            files.forEach(file => {
+                const ext = file.name.split('.').pop().toLowerCase();
+                content += ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext)
+                    ? `<img src="${escapeHtml(file.url)}" alt="${escapeHtml(file.name)}">`
+                    : `<div class="message-file"><span class="message-file-icon">📄</span><div class="message-file-info"><div class="message-file-name">${escapeHtml(file.name)}</div><div class="message-file-size">${(file.size / 1024).toFixed(1)} KB</div></div><a href="${escapeHtml(file.url)}" download class="message-file-download">⬇</a></div>`;
+            });
+        } catch (error) { console.error('Error parsing files:', error); }
+    }
+    return `<div class="message ${msg.sender}"><div>${content}<div class="message-time">${new Date(msg.created_at).toLocaleString()}</div></div></div>`;
+}
+
+function appendMessages(messages) {
+    const empty = chatMessages.querySelector('.empty-chat');
+    if (empty && messages.length) empty.remove();
+    messages.forEach(msg => {
+        chatMessages.insertAdjacentHTML('beforeend', messageHtml(msg));
+        lastMessageId = Math.max(lastMessageId, Number(msg.id));
+    });
+}
+
+function pollMessages() {
+    fetch(`/api/chat.php?action=messages&since_id=${lastMessageId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (!data.success || !data.messages.length) return;
+            const isAtBottom = chatMessages.scrollHeight - chatMessages.scrollTop - chatMessages.clientHeight < 50;
+            appendMessages(data.messages);
+            if (isAtBottom) chatMessages.scrollTop = chatMessages.scrollHeight;
+        })
+        .catch(error => console.error('Chat polling failed:', error));
+}
 
 fileUpload.addEventListener('change', (e) => {
     const files = e.target.files;
@@ -419,7 +565,7 @@ function sendMessage() {
             formData.append('files[]', file);
         });
 
-        fetch('/user/chatHandle.php', {
+        fetch('/api/chat.php', {
             method: 'POST',
             body: formData
         })
@@ -429,24 +575,24 @@ function sendMessage() {
                 chatInput.value = '';
                 attachmentPreview.innerHTML = '';
                 selectedFiles = [];
-                refreshChat();
+                pollMessages();
                 if (isAtBottom) {
                     setTimeout(() => {
                         chatMessages.scrollTop = chatMessages.scrollHeight;
                     }, 50);
                 }
             } else {
-                alert('Failed to send message');
+                alert(data.error || 'Failed to send message');
             }
             sendButton.disabled = false;
         })
         .catch(err => {
             console.error('Error:', err);
-            alert('Failed to send message');
+            alert(data.error || 'Failed to send message');
             sendButton.disabled = false;
         });
     } else {
-        fetch('/user/chatHandle.php', {
+        fetch('/api/chat.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -459,7 +605,7 @@ function sendMessage() {
         .then(data => {
             if (data.success) {
                 chatInput.value = '';
-                refreshChat();
+                pollMessages();
                 if (isAtBottom) {
                     setTimeout(() => {
                         chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -476,12 +622,6 @@ function sendMessage() {
             sendButton.disabled = false;
         });
     }
-}
-
-function refreshChat() {
-    setTimeout(() => {
-        location.reload();
-    }, 300);
 }
 
 document.addEventListener('keydown', (e) => {

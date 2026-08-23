@@ -6,34 +6,11 @@ auth('admin', 'staff');
 $_title = 'Support Chat';
 include '../head.php';
 
-$result = $_db->query("SHOW COLUMNS FROM `chat_messages` LIKE 'is_read'");
-$is_read_exists = $result->rowCount() > 0;
-
-if ($is_read_exists) {
-    $stm = $_db->prepare('
-        SELECT DISTINCT c.user_id, u.name, 
-        (SELECT MAX(id) FROM chat_messages WHERE user_id = c.user_id) as last_message_id,
-        (SELECT created_at FROM chat_messages WHERE id = (SELECT MAX(id) FROM chat_messages WHERE user_id = c.user_id)) as last_timestamp,
-        (SELECT COUNT(*) FROM chat_messages WHERE user_id = c.user_id AND sender = "user" AND is_read = 0) AS unread_count
-        FROM chat_messages c 
-        JOIN "user" u ON c.user_id = u.user_id
-        WHERE u.role = "student"
-        ORDER BY last_timestamp DESC, c.user_id
-    ');
-} else {
-    $stm = $_db->prepare('
-        SELECT DISTINCT c.user_id, u.name, 
-        (SELECT MAX(id) FROM chat_messages WHERE user_id = c.user_id) as last_message_id,
-        (SELECT created_at FROM chat_messages WHERE id = (SELECT MAX(id) FROM chat_messages WHERE user_id = c.user_id)) as last_timestamp,
-        0 AS unread_count
-        FROM chat_messages c 
-        JOIN "user" u ON c.user_id = u.user_id
-        WHERE u.role = "student"
-        ORDER BY last_timestamp DESC, c.user_id
-    ');
-}
-
-$stm->execute();
+$stm = $_db->query("SELECT u.user_id, u.name, MAX(cm.id) AS last_message_id, MAX(cm.created_at) AS last_timestamp,
+    COUNT(*) FILTER (WHERE cm.sender = 'user' AND cm.is_read = FALSE) AS unread_count
+    FROM chat_messages cm JOIN \"user\" u ON u.user_id = cm.user_id
+    WHERE u.role = 'student' AND COALESCE(cm.is_deleted, FALSE) = FALSE
+    GROUP BY u.user_id, u.name ORDER BY last_message_id DESC");
 $students = $stm->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
@@ -142,6 +119,15 @@ $students = $stm->fetchAll(PDO::FETCH_ASSOC);
     display: flex;
     flex-direction: column;
     background: #fff;
+    min-width: 0;
+    min-height: 0;
+}
+
+#chat-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
 }
 
 .chat-header {
@@ -167,6 +153,7 @@ $students = $stm->fetchAll(PDO::FETCH_ASSOC);
 #chat-messages {
     flex: 1;
     overflow-y: auto;
+    min-height: 0;
     padding: 15px 20px;
     background: white;
     display: flex;
@@ -407,6 +394,130 @@ $students = $stm->fetchAll(PDO::FETCH_ASSOC);
         max-width: 85%;
     }
 }
+
+body {
+    background: #f4f6f8;
+}
+
+.chat-container {
+    border: 1px solid #e5e9ef;
+    border-radius: 16px;
+    box-shadow: 0 14px 40px rgba(28, 39, 53, 0.08);
+    background: #fbfcfd;
+}
+
+.students-list {
+    background: #fff;
+}
+
+.student-item {
+    padding: 15px 18px;
+}
+
+.student-item.active {
+    background: #f4f7f9;
+    border-left-color: #d4af37;
+}
+
+.chat-header {
+    padding: 22px 26px;
+    background: #17212b;
+    border-bottom: 0;
+}
+
+.chat-header h2 {
+    color: #fff;
+    font-size: 18px;
+}
+
+.chat-header p {
+    color: #aebbc8;
+}
+
+#chat-messages {
+    padding: 24px 26px;
+    background: #f8fafb;
+    gap: 8px;
+}
+
+.message-bubble {
+    width: fit-content;
+    padding: 12px 16px;
+    border-radius: 16px;
+    box-shadow: 0 2px 6px rgba(28, 39, 53, 0.06);
+}
+
+.message.admin .message-bubble {
+    background: #d4af37;
+}
+
+.message.student .message-bubble {
+    background: #fff;
+    border: 1px solid #e3e8ee;
+}
+
+.chat-input-section {
+    padding: 18px 22px 22px;
+    background: #fff;
+}
+
+#message {
+    border-color: #d9e0e7;
+    background: #f8fafb;
+}
+
+#send-button {
+    padding: 11px 22px;
+    background: #17212b;
+    color: #fff;
+}
+
+#send-button:hover {
+    background: #263746;
+}
+
+.file-input-label {
+    background: #eef2f5;
+    color: #526171;
+}
+
+.chat-container {
+    width: min(1180px, calc(100% - 32px));
+    min-height: 620px;
+    margin: 28px auto;
+}
+
+.chat-messages-section {
+    min-width: 0;
+}
+
+.message-bubble,
+.message-bubble * {
+    color: #111820 !important;
+}
+
+.message-bubble {
+    max-width: min(70%, 560px);
+    line-height: 1.55;
+}
+
+.message-time {
+    color: #71808f;
+}
+
+#message {
+    color: #111820;
+    min-height: 46px;
+}
+
+#message::placeholder {
+    color: #84909c;
+}
+
+.empty-chat,
+.no-students {
+    color: #71808f;
+}
 </style>
 
 <div class="chat-container">
@@ -439,6 +550,7 @@ $students = $stm->fetchAll(PDO::FETCH_ASSOC);
 <script>
 let currentUserId = null;
 let currentSelectedFiles = [];
+let lastMessageId = 0;
 
 function escapeHtml(text) {
     const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
@@ -451,11 +563,12 @@ function loadStudentChat(userId) {
     const selectedStudent = document.querySelector(`[data-user-id="${userId}"]`);
     if (selectedStudent) selectedStudent.classList.add('active');
     
-    fetch(`/admin/chatHandle.php?action=getMessages&user_id=${userId}`)
+    fetch(`/api/chat.php?action=messages&user_id=${userId}`)
         .then(r => r.json())
         .then(data => {
             if (data.success) {
-                renderChatUI(data.studentName, userId, data.messages || []);
+                const studentName = selectedStudent?.querySelector('.student-name')?.textContent || 'Student';
+                renderChatUI(studentName, userId, data.messages || []);
             }
         })
         .catch(err => console.error('Error:', err));
@@ -468,7 +581,7 @@ function renderChatUI(studentName, userId, messages) {
         let content = '';
         
         if (msg.message) {
-            content += `<div class="message-bubble">${escapeHtml(msg.message)}</div>`;
+            content += escapeHtml(msg.message);
         }
         
         if (msg.file_data) {
@@ -496,11 +609,12 @@ function renderChatUI(studentName, userId, messages) {
             }
         }
         
+        lastMessageId = Math.max(lastMessageId, Number(msg.id));
         return `
             <div class="message ${msg.sender}">
                 <div>
                     <div class="message-bubble">${content}</div>
-                    <div class="message-time">${new Date(msg.timestamp).toLocaleString()}</div>
+                    <div class="message-time">${new Date(msg.created_at).toLocaleString()}</div>
                 </div>
             </div>
         `;
@@ -535,6 +649,60 @@ function renderChatUI(studentName, userId, messages) {
     document.getElementById('message').focus();
     setupFileUpload();
 }
+
+function pollSelectedChat() {
+    if (!currentUserId) return;
+    fetch(`/api/chat.php?action=messages&user_id=${currentUserId}&since_id=${lastMessageId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (!data.success || !data.messages.length) return;
+            const messages = document.getElementById('chat-messages');
+            const isAtBottom = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 50;
+            const selectedStudent = document.querySelector(`[data-user-id="${currentUserId}"]`);
+            const studentName = selectedStudent?.querySelector('.student-name')?.textContent || 'Student';
+            const existing = messages.querySelector('.empty-chat');
+            if (existing) existing.remove();
+            data.messages.forEach(msg => messages.insertAdjacentHTML('beforeend', messageHtml(msg)));
+            if (isAtBottom) messages.scrollTop = messages.scrollHeight;
+        })
+        .catch(error => console.error('Chat polling failed:', error));
+}
+
+function messageHtml(msg) {
+    let content = msg.message ? `<div class="message-bubble">${escapeHtml(msg.message)}</div>` : '';
+    if (msg.file_data) {
+        try {
+            const files = typeof msg.file_data === 'string' ? JSON.parse(msg.file_data) : msg.file_data;
+            files.forEach(file => {
+                const ext = file.name.split('.').pop().toLowerCase();
+                content += ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext)
+                    ? `<img src="${escapeHtml(file.url)}" alt="${escapeHtml(file.name)}">`
+                    : `<div class="message-file"><span class="message-file-icon">📄</span><div class="message-file-info"><div class="message-file-name">${escapeHtml(file.name)}</div><div class="message-file-size">${(file.size / 1024).toFixed(1)} KB</div></div><a href="${escapeHtml(file.url)}" download class="message-file-download">⬇</a></div>`;
+            });
+        } catch (error) { console.error('Error parsing files:', error); }
+    }
+    lastMessageId = Math.max(lastMessageId, Number(msg.id));
+    return `<div class="message ${msg.sender}"><div>${content}<div class="message-time">${new Date(msg.created_at).toLocaleString()}</div></div></div>`;
+}
+
+function refreshConversations() {
+    fetch('/api/chat.php?action=conversations')
+        .then(response => response.json())
+        .then(data => {
+            if (!data.success) return;
+            const list = document.getElementById('students-list');
+            list.innerHTML = data.conversations.length ? data.conversations.map(student => `
+                <div class="student-item${Number(student.user_id) === currentUserId ? ' active' : ''}" onclick="loadStudentChat(${Number(student.user_id)})" data-user-id="${Number(student.user_id)}">
+                    <div class="student-avatar">${escapeHtml(student.name).charAt(0).toUpperCase()}</div>
+                    <div class="student-info"><div class="student-name">${escapeHtml(student.name)}</div><div class="student-preview">${new Date(student.last_timestamp).toLocaleString()}</div></div>
+                    ${Number(student.unread_count) ? `<div class="student-unread">${Number(student.unread_count)}</div>` : ''}
+                </div>`).join('') : '<div class="no-students">No conversations yet</div>';
+        })
+        .catch(error => console.error('Conversation polling failed:', error));
+}
+
+setInterval(pollSelectedChat, 2000);
+setInterval(refreshConversations, 5000);
 
 function setupFileUpload() {
     const fileUpload = document.getElementById('file-upload');
@@ -595,7 +763,7 @@ function sendMessage(userId) {
         formData.append('files[]', file);
     });
     
-    fetch('/admin/chatHandle.php', {
+    fetch('/api/chat.php', {
         method: 'POST',
         body: formData
     })
@@ -610,13 +778,13 @@ function sendMessage(userId) {
                 }, 50);
             }
         } else {
-            alert('Failed to send message');
+            alert(data.error || 'Failed to send message');
         }
         document.getElementById('send-button').disabled = false;
     })
     .catch(err => {
         console.error('Error:', err);
-        alert('Failed to send message');
+        alert(data.error || 'Failed to send message');
         document.getElementById('send-button').disabled = false;
     });
 }

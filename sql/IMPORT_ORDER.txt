@@ -2,6 +2,12 @@
 SQL FILES IMPORT ORDER FOR PHPMYADMIN
 ================================================================================
 
+EASIEST METHOD: Import sql/combined.sql
+   This single PostgreSQL script creates all tables, indexes, and sample data
+   in dependency order, including the chat_messages table used by the app.
+   It should be imported into a fresh database because sample INSERT statements
+   are not designed to be run repeatedly.
+
 IMPORTANT: Import these SQL files in the following order to avoid foreign key errors!
 
 Step 1: Create Database (if not exists)

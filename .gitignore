@@ -3,3 +3,8 @@ __pycache__/
 *.pyc
 database.txt
 .DS_Store
+.env
+.env.*
+!.env.example
+/uploads/chat/
+/logs/*.log

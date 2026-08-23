@@ -373,17 +373,20 @@
             <a href="/order/orderhistory.php" class="nav-with-badge">📋 Orders <?php if ($pending_orders_count > 0): ?><span class="nav-badge"><?= $pending_orders_count ?></span><?php endif ?></a>
             <a href="/admin/addStaff.php">👔 Add Staff</a>
             <a href="/admin/stafflist.php">👔 Staff</a>
+            <a href="/admin/chat.php">💬 Chat</a>
             <a href="/user/profile.php">👤 Profile</a>
         <?php elseif ($_user?->role == 'staff'): ?>
             <a href="/product/list.php">📦 Products</a>
             <a href="/order/orderhistory.php" class="nav-with-badge">📋 Orders <?php if ($pending_orders_count > 0): ?><span class="nav-badge"><?= $pending_orders_count ?></span><?php endif ?></a>
             <a href="/admin/memberlist.php">👥 Students</a>
+            <a href="/admin/chat.php">💬 Chat</a>
             <a href="/user/profile.php">👤 Profile</a>
         <?php elseif ($_user?->role == 'student'): ?>
             <a href="/product/detail.php">📦 Products</a>
             <a href="/order/cart.php" class="nav-with-badge">🛒 Cart <span class="nav-badge" id="cart-badge" style="display: none;"></span></a>
             <a href="/order/orderhistory.php" class="nav-with-badge">📋 History <?php if ($pending_orders_count > 0): ?><span class="nav-badge"><?= $pending_orders_count ?></span><?php endif ?></a>
             <a href="/user/profile.php">👤 Profile</a>
+            <a href="/user/chat.php">💬 Chat</a>
             <div class="notif-nav-wrapper">
                 <a href="javascript:void(0)" class="nav-with-badge" onclick="toggleNotifications()" id="navNotificationsLink">🔔 Notifications <?php if ($unread_notifications_count > 0): ?><span class="nav-badge" id="nav-notif-badge"><?= $unread_notifications_count ?></span><?php else: ?><span class="nav-badge" id="nav-notif-badge" style="display:none;"></span><?php endif ?></a>
                 <div class="notification-dropdown" id="notificationDropdownNav"></div>
